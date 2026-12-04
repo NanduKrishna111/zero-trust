@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Cloud Environments // Zero Trust{% endblock %}
+{% block page_title %}Simulated Cloud Environments{% endblock %}
+
+{% block sidebar %}
+<span class="nav-section">Administration</span>
+<a href="{% url 'admin_dashboard' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Dashboard
+</a>
+<a href="{% url 'user_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    User Management
+</a>
+<a href="{% url 'cloud_environment_list' %}" class="nav-link active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    Cloud Environments
+</a>
+<a href="{% url 'resource_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    Resource Management
+</a>
+<a href="{% url 'policy_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    Policy Management
+</a>
+<a href="{% url 'admin_access_requests' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Access Requests
+</a>
+<span class="nav-section">Monitoring</span>
+<a href="{% url 'access_logs' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+    Access Logs
+</a>
+<a href="{% url 'security_alerts' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    Security Alerts
+</a>
+<a href="{% url 'log_anomalies' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    AI Threat Detection
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Provider Badge Styles -->
+<style>
+.cloud-provider-aws  { background: rgba(255,153,0,0.15); border: 1px solid rgba(255,153,0,0.45); color: #ff9900; }
+.cloud-provider-azure{ background: rgba(0,120,212,0.15); border: 1px solid rgba(0,120,212,0.45); color: #56b3ff; }
+.cloud-provider-gcp  { background: rgba(52,168,83,0.15);  border: 1px solid rgba(52,168,83,0.45);  color: #34a853; }
+.cloud-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    padding: 3px 10px; border-radius: 2px; text-transform: uppercase; letter-spacing: 1px;
+}
+.env-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+.env-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.env-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(0,240,255,0.1);
+}
+.env-card.inactive-env {
+    border-color: rgba(255,42,42,0.3);
+    opacity: 0.7;
+}
+.env-card-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px;
+}
+.env-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+}
+.env-meta {
+    font-size: 12px; color: var(--muted);
+    margin: 8px 0; line-height: 1.6;
+}
+.env-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+
+
+<!-- Create New Cloud Environment Form -->
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+        Register New Simulated Cloud Environment
+    </div>
+    <form method="post" action="{% url 'cloud_environment_create' %}">
+        {% csrf_token %}
+        <div class="grid-3">
+            <div class="form-group">
+                <label class="form-label">Environment Name <span style="color:var(--danger)">*</span></label>
+                <input type="text" name="name" id="env-name" class="form-control" placeholder="e.g. Production AWS East" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Cloud Provider</label>
+                <select name="provider" id="env-provider" class="form-control">
+                    {% for val, label in providers %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Initial Status</label>
+                <select name="status" id="env-status" class="form-control">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" id="env-description" class="form-control" rows="2"
+                placeholder="Optional: describe the purpose of this simulated cloud environment"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-create-env">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Create Cloud Environment
+        </button>
+    </form>
+</div>
+
+<!-- Cloud Environments Catalogue -->
+<div class="card">
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+        Registered Simulated Cloud Environments ({{ environments|length }})
+    </div>
+
+    {% if environments %}
+    <div class="env-card-grid">
+        {% for env in environments %}
+        <div class="env-card {% if env.status == 'Inactive' %}inactive-env{% endif %}" id="env-card-{{ env.id }}">
+
+            <!-- Corner decorators -->
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+
+            <div class="env-card-header">
+                <div>
+                    <div class="env-name">{{ env.name }}</div>
+                    <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        {% if env.provider == "AWS" %}
+                        <span class="cloud-badge cloud-provider-aws">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                            Amazon Web Services
+                        </span>
+                        {% elif env.provider == "Azure" %}
+                        <span class="cloud-badge cloud-provider-azure">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                            Microsoft Azure
+                        </span>
+                        {% elif env.provider == "GCP" %}
+                        <span class="cloud-badge cloud-provider-gcp">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                            Google Cloud Platform
+                        </span>
+                        {% endif %}
+
+                        {% if env.status == "Active" %}
+                        <span class="badge badge-allow">● Active</span>
+                        {% else %}
+                        <span class="badge badge-deny">● Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div style="font-size:11px; color:var(--muted); text-align:right; white-space: nowrap;">
+                    <div>ID: #{{ env.id }}</div>
+                    <div style="margin-top:4px;">{{ env.resource_count }} resource{{ env.resource_count|pluralize }}</div>
+                </div>
+            </div>
+
+            {% if env.description %}
+            <div class="env-meta">{{ env.description }}</div>
+            {% endif %}
+
+            <div class="env-meta" style="font-size:11px;">
+                <span style="color:var(--muted)">Local Storage:</span>
+                <span style="font-family:monospace; color:var(--primary); font-size:10px;">
+                    media/simulated_clouds/{{ env.provider|lower }}/
+                </span>
+            </div>
+
+            <div class="env-meta">
+                Created: {{ env.created_at|date:"Y-m-d" }} &nbsp;|&nbsp; Updated: {{ env.updated_at|date:"Y-m-d H:i" }}
+            </div>
+
+            <!-- Inline Edit Form -->
+            <div id="edit-form-{{ env.id }}" style="display:none; margin-top:12px; padding:14px; background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.15);">
+                <form method="post" action="{% url 'cloud_environment_edit' env.id %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:11px;">Environment Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ env.name }}" required style="font-size:13px; padding:6px 10px;">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:11px;">Provider</label>
+                            <select name="provider" class="form-control" style="font-size:13px; padding:6px 10px;">
+                                {% for val, label in providers %}
+                                <option value="{{ val }}" {% if env.provider == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:11px;">Status</label>
+                            <select name="status" class="form-control" style="font-size:13px; padding:6px 10px;">
+                                <option value="Active" {% if env.status == "Active" %}selected{% endif %}>Active</option>
+                                <option value="Inactive" {% if env.status == "Inactive" %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:11px;">Description</label>
+                        <textarea name="description" class="form-control" rows="2" style="font-size:13px; padding:6px 10px;">{{ env.description }}</textarea>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                        <button type="button" class="btn btn-sm" onclick="toggleEdit({{ env.id }})" style="border-color: var(--muted); color:var(--muted);">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="env-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="toggleEdit({{ env.id }})" id="btn-edit-{{ env.id }}">
+                    Edit
+                </button>
+
+                <form method="post" action="{% url 'cloud_environment_toggle' env.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    {% if env.status == "Active" %}
+                    <button type="submit" class="btn btn-sm" style="border-color:var(--warn);color:var(--warn);"
+                        onclick="return confirm('Deactivate environment \'{{ env.name }}\'? Resources in this environment will be blocked from access.');">
+                        Deactivate
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-sm" style="border-color:var(--success);color:var(--success);">
+                        Activate
+                    </button>
+                    {% endif %}
+                </form>
+
+                <a href="{% url 'resource_management' %}" class="btn btn-sm" style="border-color:var(--primary);color:var(--primary);">
+                    View Resources →
+                </a>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty" style="padding:40px; text-align:center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="color:var(--muted); margin-bottom:12px;"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+        <div>No simulated cloud environments configured yet.</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:6px;">Create your first environment above (AWS, Azure, or GCP).</div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleEdit(envId) {
+    const form = document.getElementById('edit-form-' + envId);
+    const btn = document.getElementById('btn-edit-' + envId);
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        btn.textContent = 'Cancel Edit';
+        btn.style.borderColor = 'var(--muted)';
+        btn.style.color = 'var(--muted)';
+        btn.onclick = function() { toggleEdit(envId); };
+    } else {
+        form.style.display = 'none';
+        btn.textContent = 'Edit';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+    }
+}
+</script>
+{% endblock %}

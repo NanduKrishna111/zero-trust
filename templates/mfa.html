@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFA Verification // Zero Trust</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #050505;
+      --card-bg: rgba(20, 15, 10, 0.8);
+      --primary: #ffaa00;
+      /* Amber for Warning/Verification */
+      --primary-dim: rgba(255, 170, 0, 0.1);
+      --danger: #ff2a2a;
+      --text-main: #ffffff;
+      --text-muted: #b4a08b;
+      --border: rgba(255, 170, 0, 0.3);
+      --grid-color: rgba(255, 170, 0, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated Grid Background */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+      background-size: 50px 50px;
+      transform: perspective(600px) rotateX(60deg);
+      animation: gridMove 20s linear infinite;
+      z-index: -1;
+      top: -50%;
+    }
+
+    @keyframes gridMove {
+      0% {
+        transform: perspective(600px) rotateX(60deg) translateY(0);
+      }
+
+      100% {
+        transform: perspective(600px) rotateX(60deg) translateY(50px);
+      }
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .mfa-card {
+      background: #0c1017;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 50px 40px;
+      box-shadow:
+        0 0 50px rgba(0, 0, 0, 0.8),
+        0 0 20px var(--primary-dim),
+        inset 0 0 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Attention/Pulse Animation on Border */
+    .mfa-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 1px solid var(--primary);
+      opacity: 0;
+      animation: pulseBorder 2s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseBorder {
+      0% {
+        opacity: 0.1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.3;
+        transform: scale(1.02);
+      }
+
+      100% {
+        opacity: 0.1;
+        transform: scale(1);
+      }
+    }
+
+    .icon-wrapper {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 25px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 170, 0, 0.05);
+      box-shadow: 0 0 20px var(--primary-dim);
+      position: relative;
+    }
+
+    .icon-wrapper svg {
+      width: 40px;
+      height: 40px;
+      fill: var(--primary);
+      animation: unlock 2s infinite alternate;
+    }
+
+    @keyframes unlock {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+      text-shadow: 0 0 10px var(--primary-dim);
+    }
+
+    p.instruction {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 15px;
+      font-size: 24px;
+      font-family: 'Rajdhani', monospace;
+      text-align: center;
+      letter-spacing: 10px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 20px var(--primary-dim);
+      background: rgba(255, 170, 0, 0.05);
+    }
+
+    input::placeholder {
+      color: rgba(255, 170, 0, 0.2);
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary);
+      border: none;
+      color: #000;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    button:hover {
+      background: #ffc145;
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px var(--primary-dim);
+    }
+
+    .error-msg {
+      margin-top: 20px;
+      color: var(--danger);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      background: rgba(255, 42, 42, 0.1);
+      padding: 10px;
+      border: 1px solid rgba(255, 42, 42, 0.3);
+      display: inline-block;
+      width: 100%;
+    }
+
+    /* Scanline Overlay */
+    .scan-line {
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: linear-gradient(to bottom, transparent, rgba(255, 170, 0, 0.03), transparent);
+      pointer-events: none;
+      animation: scan 6s linear infinite;
+    }
+
+    @keyframes scan {
+      0% {
+        transform: translateY(-100%);
+      }
+
+      100% {
+        transform: translateY(100%);
+      }
+    }
+
+    /* Corners */
+    .corner {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .tl {
+      top: 0;
+      left: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    .tr {
+      top: 0;
+      right: 0;
+      border-left: 0;
+      border-bottom: 0;
+    }
+
+    .bl {
+      bottom: 0;
+      left: 0;
+      border-right: 0;
+      border-top: 0;
+    }
+
+    .br {
+      bottom: 0;
+      right: 0;
+      border-left: 0;
+      border-top: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="scan-line"></div>
+
+  <div class="container">
+    <div class="mfa-card">
+      <!-- Corners -->
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <div class="icon-wrapper">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+        </svg>
+      </div>
+
+      <h2>Verification Required</h2>
+      <p class="instruction">Enter the One-Time Password sent to your secure device.{% if demo_otp %}<br><span style="color: #ffaa00; font-weight: bold; letter-spacing: 2px; display: inline-block; margin-top: 6px;">[ DEMO OTP: {{ demo_otp }} ]</span>{% endif %}</p>
+
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="input-group">
+          <input name="otp" type="text" placeholder="------" autocomplete="off" maxlength="6" required autofocus>
+        </div>
+
+        <button type="submit">Verify Token</button>
+
+        {% if error %}
+        <div class="error-msg">⚠️ {{ error }}</div>
+        {% endif %}
+
+        {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+          <div class="error-msg">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+</body>
+
+</html>

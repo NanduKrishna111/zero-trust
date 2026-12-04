@@ -1,0 +1,21 @@
+ZERO TRUST PROJECT NOTES
+Sample resource for local cloud-access testing
+
+Purpose
+-------
+These notes are fictional and are intended only for testing a simulated cloud resource-management application.
+
+Test scenarios
+--------------
+1. An authorized employee attempts to read this file.
+2. An employee without a matching policy attempts to read this file.
+3. A user attempts to download the file.
+4. An administrator reviews the resulting access log.
+
+Security reminders
+------------------
+- Every protected resource request must be checked by the backend.
+- A visible resource is not necessarily an accessible resource.
+- Do not include real credentials, API keys, passwords, or customer data in demo files.
+
+End of sample notes.

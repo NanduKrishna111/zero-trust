@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Policy Management // Zero Trust{% endblock %}
+{% block page_title %}Policy Management{% endblock %}
+
+{% block sidebar %}
+<span class="nav-section">Administration</span>
+<a href="{% url 'admin_dashboard' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Dashboard
+</a>
+<a href="{% url 'user_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    User Management
+</a>
+<a href="{% url 'cloud_environment_list' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    Cloud Environments
+</a>
+<a href="{% url 'resource_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    Resource Management
+</a>
+<a href="{% url 'policy_management' %}" class="nav-link active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    Policy Management
+</a>
+<a href="{% url 'admin_access_requests' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Access Requests
+</a>
+<span class="nav-section">Monitoring</span>
+<a href="{% url 'access_logs' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+    Access Logs
+</a>
+<a href="{% url 'security_alerts' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    Security Alerts
+</a>
+<a href="{% url 'log_anomalies' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    AI Threat Detection
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Toast Notification -->
+<div id="toast-notify" style="display:none;position:fixed;top:24px;right:24px;background:#0d1117;border:1px solid var(--primary);box-shadow:0 0 20px rgba(0,240,255,0.3);color:#fff;padding:12px 20px;z-index:99999;font-size:13px;border-radius:4px;display:none;align-items:center;gap:10px;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--success)"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toast-text">Permission updated</span>
+</div>
+
+<!-- Role Selection Tabs -->
+<div class="card" style="padding:16px 20px;margin-bottom:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-family:'Rajdhani',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Select Role:</span>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="role-tab-btn btn btn-sm active" data-role="Manager" onclick="selectRoleTab('Manager')">👔 Manager</button>
+                <button type="button" class="role-tab-btn btn btn-sm" data-role="Employee" onclick="selectRoleTab('Employee')">👤 Employee</button>
+                <button type="button" class="role-tab-btn btn btn-sm" data-role="Administrator" onclick="selectRoleTab('Administrator')">⚡ Administrator</button>
+            </div>
+        </div>
+        <div style="color:var(--muted);font-size:12px;">
+            Click any <span style="color:var(--success);font-weight:700;">ALLOW</span> or <span style="color:var(--danger);font-weight:700;">DENY</span> button to instantly toggle access.
+        </div>
+    </div>
+</div>
+
+<!-- Permission Matrix for Selected Role -->
+<div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+            Permissions Matrix for <span id="current-role-title" style="color:var(--primary);margin-left:4px;">Manager</span>
+        </span>
+        <span id="allowed-summary-badge" class="badge badge-info" style="font-size:12px;">0 Resources Allowed</span>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:26%;">Resource Name</th>
+                    <th style="width:14%;">Type</th>
+                    <th style="width:14%;">Sensitivity</th>
+                    <th style="width:11%;text-align:center;">Open</th>
+                    <th style="width:11%;text-align:center;">Download</th>
+                    <th style="width:12%;text-align:center;">Update</th>
+                    <th style="width:12%;text-align:center;">Delete</th>
+                </tr>
+            </thead>
+            <tbody id="permission-matrix-body">
+                {% for r in resources %}
+                <tr data-resource-id="{{ r.id }}">
+                    <td>
+                        <strong style="color:#fff;font-size:14px;">{{ r.resource_name }}</strong>
+                    </td>
+                    <td><span class="badge badge-info">{{ r.resource_type }}</span></td>
+                    <td>
+                        {% if r.sensitivity == "Critical" %}<span class="badge badge-deny">Critical</span>
+                        {% elif r.sensitivity == "High" %}<span class="badge badge-warn">High</span>
+                        {% else %}<span class="badge badge-info">{{ r.sensitivity }}</span>{% endif %}
+                    </td>
+                    <td style="text-align:center;">
+                        <button type="button" class="perm-btn perm-open" onclick="togglePerm('{{ r.id }}', 'OPEN', this)">
+                            ...
+                        </button>
+                    </td>
+                    <td style="text-align:center;">
+                        <button type="button" class="perm-btn perm-download" onclick="togglePerm('{{ r.id }}', 'DOWNLOAD', this)">
+                            ...
+                        </button>
+                    </td>
+                    <td style="text-align:center;">
+                        <button type="button" class="perm-btn perm-update" onclick="togglePerm('{{ r.id }}', 'UPDATE', this)">
+                            ...
+                        </button>
+                    </td>
+                    <td style="text-align:center;">
+                        <button type="button" class="perm-btn perm-delete" onclick="togglePerm('{{ r.id }}', 'DELETE', this)">
+                            ...
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="empty">No cloud resources registered.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<form id="csrf-helper" style="display:none;">{% csrf_token %}</form>
+
+<style>
+.role-tab-btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    font-size: 13px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.role-tab-btn.active {
+    background: var(--primary);
+    color: #000;
+    font-weight: 700;
+    border-color: var(--primary);
+    box-shadow: 0 0 14px var(--primary-dim);
+}
+
+.perm-btn {
+    padding: 6px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease-in-out;
+    width: 82px;
+    text-align: center;
+}
+.perm-btn.allow {
+    background: var(--success-dim);
+    border-color: var(--success);
+    color: var(--success);
+}
+.perm-btn.allow:hover {
+    background: var(--danger-dim);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.perm-btn.deny {
+    background: var(--danger-dim);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.perm-btn.deny:hover {
+    background: var(--success-dim);
+    border-color: var(--success);
+    color: var(--success);
+}
+.perm-btn:active {
+    transform: scale(0.95);
+}
+</style>
+
+<script>
+let currentRole = 'Manager';
+
+// Store all existing policies (precomputed by shared permission helper)
+let policyMap = {% if matrix_permissions_json %}{{ matrix_permissions_json|safe }}{% else %}{}{% endif %};
+
+{% if not matrix_permissions_json %}
+{% for p in policies %}
+policyMap["{{ p.role }}_{{ p.resource.id }}_{{ p.canonical_action }}"] = "{{ p.decision }}";
+{% endfor %}
+{% endif %}
+
+
+function getCsrfToken() {
+    const input = document.querySelector('#csrf-helper input[name=csrfmiddlewaretoken]');
+    if (input && input.value) return input.value;
+    const cookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+    return cookie ? cookie.split('=')[1] : '';
+}
+
+function showToast(message) {
+    const toast = document.getElementById('toast-notify');
+    const toastText = document.getElementById('toast-text');
+    toastText.textContent = message;
+    toast.style.display = 'flex';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+    }, 2400);
+}
+
+function selectRoleTab(role) {
+    currentRole = role;
+    document.querySelectorAll('.role-tab-btn').forEach(btn => {
+        if (btn.getAttribute('data-role') === role) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    document.getElementById('current-role-title').textContent = role;
+    renderMatrix();
+}
+
+function renderMatrix() {
+    let allowedResourceCount = 0;
+    const rows = document.querySelectorAll('#permission-matrix-body tr');
+
+    rows.forEach(row => {
+        const resourceId = row.getAttribute('data-resource-id');
+        if (!resourceId) return;
+
+        let hasAnyAllow = false;
+
+        ['OPEN', 'DOWNLOAD', 'UPDATE', 'DELETE'].forEach(action => {
+            const btn = row.querySelector(`.perm-${action.toLowerCase()}`);
+            if (!btn) return;
+
+            const key = `${currentRole}_${resourceId}_${action}`;
+            const decision = policyMap[key] || 'DENY'; // Default-deny
+
+            if (decision === 'ALLOW') {
+                btn.className = `perm-btn perm-${action.toLowerCase()} allow`;
+                btn.innerHTML = '✓ ALLOW';
+                btn.title = `Click to Deny ${action}`;
+                hasAnyAllow = true;
+            } else {
+                btn.className = `perm-btn perm-${action.toLowerCase()} deny`;
+                btn.innerHTML = '✗ DENY';
+                btn.title = `Click to Allow ${action}`;
+            }
+        });
+
+        if (hasAnyAllow) {
+            allowedResourceCount++;
+            row.style.background = 'rgba(0,240,255,0.02)';
+        } else {
+            row.style.background = 'transparent';
+        }
+    });
+
+    document.getElementById('allowed-summary-badge').textContent = `${allowedResourceCount} Resources Permitted`;
+}
+
+function togglePerm(resourceId, action, btn) {
+    const key = `${currentRole}_${resourceId}_${action}`;
+    const currentDecision = policyMap[key] || 'DENY';
+    const newDecision = (currentDecision === 'ALLOW') ? 'DENY' : 'ALLOW';
+
+    // Optimistic UI update
+    policyMap[key] = newDecision;
+    renderMatrix();
+
+    const formData = new FormData();
+    formData.append('role', currentRole);
+    formData.append('resource_id', resourceId);
+    formData.append('action', action);
+    formData.append('decision', newDecision);
+
+
+    fetch("{% url 'policy_toggle' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showToast(`Saved: ${data.role} + ${data.resource_name} + ${data.action} = ${data.decision}`);
+        } else {
+            // Revert on error
+            policyMap[key] = currentDecision;
+            renderMatrix();
+            alert('Error updating policy');
+        }
+    })
+    .catch(err => {
+        policyMap[key] = currentDecision;
+        renderMatrix();
+        alert('Network error while saving policy');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    selectRoleTab('Manager');
+});
+</script>
+{% endblock %}

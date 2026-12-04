@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard // Zero Trust{% endblock %}
+{% block page_title %}Administrator Dashboard{% endblock %}
+
+{% block sidebar %}
+<span class="nav-section">Administration</span>
+<a href="{% url 'admin_dashboard' %}" class="nav-link active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Dashboard
+</a>
+<a href="{% url 'user_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    User Management
+</a>
+<a href="{% url 'cloud_environment_list' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    Cloud Environments
+</a>
+<a href="{% url 'resource_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    Resource Management
+</a>
+<a href="{% url 'policy_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    Policy Management
+</a>
+<a href="{% url 'admin_access_requests' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Access Requests
+</a>
+<span class="nav-section">Monitoring</span>
+<a href="{% url 'access_logs' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+    Access Logs
+</a>
+<a href="{% url 'security_alerts' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    Security Alerts
+</a>
+<a href="{% url 'log_anomalies' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    AI Threat Detection
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS (PPT Slide 4 & 16-17 specification) -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+    <div class="stat-card">
+        <div class="stat-val">{{ total_users }}</div>
+        <div class="stat-label">Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)">{{ active_users }}</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val">{{ total_resources }}</div>
+        <div class="stat-label">Resources</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val">{{ total_requests }}</div>
+        <div class="stat-label">Access Requests</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)">{{ allow_count }}</div>
+        <div class="stat-label">Allowed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)">{{ deny_count }}</div>
+        <div class="stat-label">Denied</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--warn)">{{ alert_count }}</div>
+        <div class="stat-label">Security Alerts</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)">{{ anomaly_count|default:0 }}</div>
+        <div class="stat-label">AI Anomalies</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)">{{ high_risk_count }}</div>
+        <div class="stat-label">High Risk Events</div>
+    </div>
+</div>
+
+<!-- RECENT SECURITY EVENTS (PPT Slide 17 specification) -->
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        Recent Security Events // Live Stream
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+        {% for log in recent_logs %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.1); font-family:monospace; font-size:13px;">
+            <div>
+                <span style="color:var(--text); font-weight:600;">{{ log.user.fullname|default:log.user.email|default:"Unknown User" }}</span>
+                <span style="color:var(--muted); margin:0 8px;">→</span>
+                <span style="color:var(--primary);">{{ log.resource.resource_name|default:"System" }}</span>
+                <span style="color:var(--muted); margin:0 8px;">[{{ log.action }}]</span>
+                <span style="color:var(--muted); margin:0 8px;">→</span>
+                {% if log.decision == "ALLOW" %}
+                    <span style="color:var(--success); font-weight:700;">ALLOWED</span>
+                {% else %}
+                    <span style="color:var(--danger); font-weight:700;">DENIED</span>
+                {% endif %}
+            </div>
+            <div style="color:var(--muted); font-size:11px;">
+                Risk: {{ log.risk_score }} | {{ log.created_at|date:"H:i:s" }}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty">No security events recorded yet.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Recent Access Logs -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+            Recent Access Logs
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>User</th><th>Resource</th><th>Decision</th><th>Risk</th></tr>
+                </thead>
+                <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td style="font-size:12px">{{ log.user.email|default:"—" }}</td>
+                    <td style="font-size:12px">{{ log.resource.resource_name|default:"System" }}</td>
+                    <td>
+                        {% if log.decision == "ALLOW" %}<span class="badge badge-allow">ALLOW</span>
+                        {% else %}<span class="badge badge-deny">DENY</span>{% endif %}
+                    </td>
+                    <td style="color:var(--muted)">{{ log.risk_score }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="empty">No logs yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:14px"><a href="{% url 'access_logs' %}" class="btn btn-primary btn-sm">View All Logs</a></div>
+    </div>
+
+    <!-- Recent Security Alerts -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            Security Alerts
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Type</th><th>User</th><th>Risk</th></tr>
+                </thead>
+                <tbody>
+                {% for alert in recent_alerts %}
+                <tr>
+                    <td><span class="badge badge-warn">{{ alert.alert_type }}</span></td>
+                    <td style="font-size:12px">{{ alert.user.email|default:"—" }}</td>
+                    <td style="color:var(--danger)">{{ alert.risk_score }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="empty">No alerts.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:14px"><a href="{% url 'security_alerts' %}" class="btn btn-warn btn-sm">View All Alerts</a></div>
+    </div>
+</div>
+
+<!-- AI Behavioral Threat Detection Summary -->
+<div class="card" style="margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div class="card-title" style="margin-bottom:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            AI Threat Detections (XGBoost)
+        </div>
+        <a href="{% url 'log_anomalies' %}" class="btn btn-primary btn-sm">Full Threat Analysis &rarr;</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Window</th>
+                    <th>Anomaly Score</th>
+                    <th>Assessment</th>
+                    <th>Investigation Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in recent_anomalies %}
+            <tr>
+                <td style="font-size:12px;">
+                    <strong>{{ r.user.fullname|default:r.user.email }}</strong>
+                    <div style="font-size:11px; color:var(--muted); font-family:monospace;">{{ r.user.email }}</div>
+                </td>
+                <td style="font-size:11px; color:var(--muted); font-family:monospace;">
+                    {{ r.observation_hours|floatformat:1 }}h ({{ r.window_start|date:"m-d H:i" }} &rarr; {{ r.window_end|date:"m-d H:i" }})
+                </td>
+                <td>
+                    {% if r.anomaly_score is not None %}
+                    <span style="font-family:monospace; font-weight:700; color:{% if r.is_suspicious %}var(--danger){% elif r.anomaly_score >= 0.45 %}var(--warn){% else %}var(--success){% endif %};">
+                        {{ r.anomaly_score|floatformat:3 }}
+                    </span>
+                    {% else %}
+                    <span style="color:var(--muted); font-size:12px; font-family:monospace;">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.is_suspicious %}
+                        <span class="badge badge-deny">SUSPICIOUS</span>
+                    {% elif r.classification == "DETECTION_UNAVAILABLE" or r.anomaly_score is None %}
+                        <span class="badge badge-secondary" style="background:rgba(120,120,120,0.15); color:var(--muted); border:1px solid rgba(150,150,150,0.3);">UNAVAILABLE</span>
+                    {% else %}
+                        <span class="badge badge-allow">NORMAL</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.investigation_status == "PENDING" %}
+                        <span class="badge badge-warn">Pending Review</span>
+                    {% elif r.investigation_status == "UNDER_INVESTIGATION" %}
+                        <span class="badge badge-warn" style="background:rgba(0,240,255,0.15); color:var(--primary); border:1px solid var(--primary);">Investigating</span>
+                    {% elif r.investigation_status == "RESOLVED_BENIGN" %}
+                        <span class="badge badge-allow">Resolved (Benign)</span>
+                    {% elif r.investigation_status == "RESOLVED_SUSPICIOUS" %}
+                        <span class="badge badge-deny">Threat</span>
+                    {% else %}
+                        <span class="badge badge-secondary">Dismissed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="empty">No behavioral anomalies evaluated yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- User Overview -->
+<div class="card">
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        User Registry
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Trust Score</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.email }}</td>
+                <td style="color:var(--muted)">{{ u.fullname|default:"—" }}</td>
+                <td>
+                    {% with r=u.normalized_role %}
+                    {% if r == "Administrator" %}<span class="badge badge-admin">{{ r }}</span>
+                    {% elif r == "Manager" %}<span class="badge badge-manager">{{ r }}</span>
+                    {% else %}<span class="badge badge-employee">{{ r }}</span>{% endif %}
+                    {% endwith %}
+                </td>
+                <td>
+                    {% if u.is_blocked %}<span class="badge badge-deny">Blocked</span>
+                    {% else %}<span class="badge badge-allow">Active</span>{% endif %}
+                </td>
+                <td>
+                    {% if u.normalized_role == "Administrator" %}
+                        <span style="color:var(--muted);font-size:12px">—</span>
+                    {% else %}
+                        <span style="font-weight:600; color:{% if u.trust_score >= 80 %}var(--success){% elif u.trust_score >= 50 %}var(--warn){% else %}var(--danger){% endif %}">
+                            {{ u.trust_score }}
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <a href="{% url 'user_edit' u.id %}" class="btn btn-primary btn-sm">Edit</a>
+                        {% if u.trust_score < 100 and u.normalized_role != "Administrator" %}
+                        <form method="post" action="{% url 'admin_user_trust_reset' u.id %}" style="display:inline;margin:0;" onsubmit="return confirm('Restore Trust Score for {{ u.fullname|default:u.email }} to 100/100?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm" style="background:rgba(0,240,255,0.15);border:1px solid var(--primary);color:var(--primary);font-size:11px;padding:3px 6px;" title="Restore Trust Score to 100">↺ Restore</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty">No users found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="margin-top:14px"><a href="{% url 'user_management' %}" class="btn btn-primary btn-sm">Manage Users</a></div>
+</div>
+{% endblock %}

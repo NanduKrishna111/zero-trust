@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Team & Project Assignments // Zero Trust{% endblock %}
+{% block page_title %}Team & Project Management{% endblock %}
+
+{% block sidebar %}
+<span class="nav-section">Manager Portal</span>
+<a href="{% url 'manager_dashboard' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Dashboard
+</a>
+<a href="{% url 'manager_teams' %}" class="nav-link active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    Team &amp; Projects
+</a>
+<a href="{% url 'manager_access_requests' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Access Requests
+</a>
+<span class="nav-section">Team Monitoring</span>
+<a href="{% url 'manager_team_activity' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    Team Activity
+</a>
+<a href="{% url 'manager_reports' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Team Reports
+</a>
+<span class="nav-section">My Activity</span>
+<a href="{% url 'my_access_logs' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+    My Access History
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Create Project Form -->
+<div class="card">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        Create New Team or Project
+    </div>
+    <form method="post" action="{% url 'manager_team_create' %}">
+        {% csrf_token %}
+        <div class="grid-2">
+            <div class="form-group">
+                <label class="form-label">Project / Team Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Cloud Security Audit Team" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description / Scope</label>
+                <input type="text" name="description" class="form-control" placeholder="e.g. Managing AWS S3 and Azure SQL workloads">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">+ Create Project / Team</button>
+    </form>
+</div>
+
+<!-- Managed Projects List -->
+{% for project in projects %}
+<div class="card" style="margin-bottom:28px;">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,240,255,0.15);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+        <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-family:'Rajdhani',sans-serif;font-size:22px;letter-spacing:1px;color:var(--primary);text-transform:uppercase;font-weight:700;">
+                    {{ project.name }}
+                </span>
+                <span class="badge badge-allow">{{ project.status }}</span>
+                <span class="badge" style="background:rgba(0,240,255,0.1);color:var(--primary);border:1px solid rgba(0,240,255,0.3);font-family:monospace;">
+                    ID: #{{ project.id }}
+                </span>
+            </div>
+            <div style="color:var(--muted);font-size:13px;margin-top:6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span>{{ project.description|default:"No description provided" }}</span>
+                <span style="color:rgba(255,255,255,0.2)">&bull;</span>
+                <span>Created: {{ project.created_at|date:"Y-m-d H:i" }}</span>
+                <span style="color:rgba(255,255,255,0.2)">&bull;</span>
+                <span>Managed By: <strong style="color:var(--text);">{{ project.manager.fullname|default:project.manager.profile|default:project.manager.email }}</strong></span>
+            </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <div style="text-align:right;">
+                <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--primary);letter-spacing:0.5px;">
+                    {{ project.members.count }} Member{{ project.members.count|pluralize }} &bull; {{ project.resources.count }} Resource{{ project.resources.count|pluralize }}
+                </div>
+                <div style="font-size:11px;color:var(--muted);">Zero Trust Monitored</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- MEMBERS COLUMN -->
+        <div style="background:rgba(0,0,0,0.25);border:1px solid rgba(0,240,255,0.12);padding:18px;">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--text);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+                <span>Team Members ({{ project.members.count }})</span>
+            </div>
+
+            <!-- Add Member Form -->
+            <form method="post" action="{% url 'manager_assign_member' project.id %}" style="display:flex;gap:8px;margin-bottom:14px;">
+                {% csrf_token %}
+                <select name="member_id" class="form-control" style="font-size:12px;padding:6px 10px;" required>
+                    <option value="">— Select Employee to Assign —</option>
+                    {% for emp in available_employees %}
+                    <option value="{{ emp.id }}">{{ emp.fullname|default:emp.email }} ({{ emp.email }})</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Assign</button>
+            </form>
+
+            <!-- Members Table -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>ID</th>
+                            <th>Role &amp; Status</th>
+                            <th>Trust Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for m in project.members.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ m.fullname|default:m.profile|default:"Employee" }}</strong>
+                            <div style="font-size:11px;color:var(--muted);">{{ m.email }}</div>
+                        </td>
+                        <td>
+                            <span style="font-family:monospace;color:var(--primary);font-size:12px;">{{ m.phone|default:"EMP-100" }}</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:4px;flex-direction:column;align-items:flex-start;">
+                                <span class="badge badge-employee" style="font-size:10px;padding:2px 6px;">{{ m.role|default:"EMPLOYEE" }}</span>
+                                {% if m.is_blocked %}
+                                    <span class="badge badge-deny" style="font-size:10px;padding:2px 6px;">Blocked</span>
+                                {% elif m.is_active %}
+                                    <span class="badge badge-allow" style="font-size:10px;padding:2px 6px;">Active</span>
+                                {% else %}
+                                    <span class="badge badge-secondary" style="font-size:10px;padding:2px 6px;">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight:700;font-family:'Rajdhani',sans-serif;font-size:14px;color:{% if m.trust_score >= 80 %}var(--success){% elif m.trust_score >= 50 %}var(--warn){% else %}var(--danger){% endif %}">
+                                {{ m.trust_score }} / 100
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'manager_remove_member' project.id m.id %}" style="display:inline;" onsubmit="return confirm('Remove {{ m.fullname|default:m.email }} from {{ project.name }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:2px 8px;font-size:11px;">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="empty" style="padding:16px;">No members assigned to this project yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RESOURCES COLUMN -->
+        <div style="background:rgba(0,0,0,0.25);border:1px solid rgba(0,240,255,0.12);padding:18px;">
+            <div style="font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--text);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+                <span>Assigned Cloud Resources ({{ project.resources.count }})</span>
+            </div>
+
+            <!-- Add Resource Form -->
+            <form method="post" action="{% url 'manager_assign_resource' project.id %}" style="display:flex;gap:8px;margin-bottom:14px;">
+                {% csrf_token %}
+                <select name="resource_id" class="form-control" style="font-size:12px;padding:6px 10px;" required>
+                    <option value="">— Select Cloud Resource —</option>
+                    {% for r in available_resources %}
+                    <option value="{{ r.id }}">
+                        [{{ r.cloud_environment.provider|default:'Local' }}] {{ r.resource_name }} ({{ r.resource_type }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Assign</button>
+            </form>
+
+            <!-- Resources Table -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>Environment</th>
+                            <th>Type</th>
+                            <th>Sensitivity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in project.resources.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ r.resource_name }}</strong>
+                            {% if r.description %}
+                                <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ r.description|truncatechars:35 }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.cloud_environment %}
+                                {% if r.cloud_environment.provider == "AWS" %}<span class="cloud-badge cloud-provider-aws">AWS</span>
+                                {% elif r.cloud_environment.provider == "Azure" %}<span class="cloud-badge cloud-provider-azure">Azure</span>
+                                {% elif r.cloud_environment.provider == "GCP" %}<span class="cloud-badge cloud-provider-gcp">GCP</span>
+                                {% endif %}
+                                <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ r.cloud_environment.name }}</div>
+                            {% else %}
+                                <span style="font-size:11px;color:var(--muted);">Local / Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-info" style="font-size:10px;padding:2px 6px;">{{ r.resource_type }}</span>
+                        </td>
+                        <td>
+                            {% if r.sensitivity == "Critical" %}<span class="badge badge-deny" style="font-size:10px;padding:2px 6px;">Critical</span>
+                            {% elif r.sensitivity == "High" %}<span class="badge badge-warn" style="font-size:10px;padding:2px 6px;">High</span>
+                            {% elif r.sensitivity == "Medium" %}<span class="badge badge-info" style="font-size:10px;padding:2px 6px;">Medium</span>
+                            {% else %}<span class="badge badge-allow" style="font-size:10px;padding:2px 6px;">Low</span>{% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'manager_remove_resource' project.id r.id %}" style="display:inline;" onsubmit="return confirm('Remove {{ r.resource_name }} from {{ project.name }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:2px 8px;font-size:11px;">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="empty" style="padding:16px;">No resources assigned to this project yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="empty">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="color:var(--muted);margin-bottom:12px;">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+        </svg>
+        <div style="font-size:16px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:6px;">No Projects or Teams Found</div>
+        <div>Use the form above to create your first team or project, then assign employees and resources.</div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

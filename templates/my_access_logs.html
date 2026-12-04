@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}My Access History // Zero Trust{% endblock %}
+{% block page_title %}Personal Access History &amp; Audit Logs{% endblock %}
+
+{% block sidebar %}
+{% with role=request.user.normalized_role %}
+{% if role == "Administrator" %}
+    <span class="nav-section">Administration</span>
+    <a href="{% url 'admin_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'access_logs' %}" class="nav-link">Global Logs</a>
+    <a href="{% url 'my_access_logs' %}" class="nav-link active">My Access History</a>
+{% elif role == "Manager" %}
+    <span class="nav-section">Manager Portal</span>
+    <a href="{% url 'manager_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'manager_teams' %}" class="nav-link">Team &amp; Projects</a>
+    <a href="{% url 'manager_access_requests' %}" class="nav-link">Request Access</a>
+    <a href="{% url 'my_access_logs' %}" class="nav-link active">My Access History</a>
+{% else %}
+    <span class="nav-section">Employee Portal</span>
+    <a href="{% url 'employee_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'employee_resources' %}" class="nav-link">Cloud Resources</a>
+    <a href="{% url 'employee_access_requests' %}" class="nav-link">Access Requests</a>
+    <span class="nav-section">Security &amp; History</span>
+    <a href="{% url 'employee_security_status' %}" class="nav-link">Security Status</a>
+    <a href="{% url 'my_access_logs' %}" class="nav-link active">Access History</a>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Cards (Requirement 4.5) -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-val">{{ total_logs }}</div>
+        <div class="stat-label">Total Invocations Logged</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)">{{ allow_count }}</div>
+        <div class="stat-label">Permitted (ALLOW)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)">{{ deny_count }}</div>
+        <div class="stat-label">Denied (DENY)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--warn)">{{ avg_risk }}</div>
+        <div class="stat-label">Average Risk Score</div>
+    </div>
+</div>
+
+<!-- Filters Bar (Requirement 4.5: Review permitted and denied requests) -->
+<div class="card" style="padding:16px 20px;">
+    <form method="get" action="{% url 'my_access_logs' %}" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+        <!-- Decision filter tabs -->
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-right:4px;">Filter Decision:</span>
+            <a href="?decision=&q={{ search_query }}" class="btn btn-sm {% if not selected_decision %}btn-primary{% else %}btn-secondary{% endif %}" style="font-size:11px;">
+                All Invocations ({{ total_logs }})
+            </a>
+            <a href="?decision=ALLOW&q={{ search_query }}" class="btn btn-sm {% if selected_decision == 'ALLOW' %}btn-primary{% else %}btn-secondary{% endif %}" style="font-size:11px;border-color:var(--success);color:var(--success);">
+                ✓ Permitted Only ({{ allow_count }})
+            </a>
+            <a href="?decision=DENY&q={{ search_query }}" class="btn btn-sm {% if selected_decision == 'DENY' %}btn-primary{% else %}btn-secondary{% endif %}" style="font-size:11px;border-color:var(--danger);color:var(--danger);">
+                ✗ Denied Only ({{ deny_count }})
+            </a>
+        </div>
+
+        <!-- Search input -->
+        <div style="display:flex;gap:6px;">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search by resource, action, or reason..." class="form-control" style="width:260px;font-size:12px;padding:6px 10px;">
+            <input type="hidden" name="decision" value="{{ selected_decision }}">
+            <button type="submit" class="btn btn-primary btn-sm" style="font-size:11px;">Filter</button>
+            {% if search_query or selected_decision %}
+            <a href="{% url 'my_access_logs' %}" class="btn btn-secondary btn-sm" style="font-size:11px;">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Access Logs Table (Requirement 4.5: View personal access logs, outcomes, and denial reasons) -->
+<div class="card">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <div class="card-title" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+            Zero Trust Invocations &amp; Decision Audit Log
+        </div>
+        <div style="font-size:11px;color:var(--muted);">
+            Displaying latest {{ logs|length }} verified entries
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Target Resource</th>
+                    <th>Cloud Provider</th>
+                    <th>Action</th>
+                    <th>PDP Decision</th>
+                    <th>Risk Score</th>
+                    <th>Context Telemetry</th>
+                    <th>Decision &amp; Denial Reason (Requirement 4.5)</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="color:var(--muted);font-size:12px;white-space:nowrap;">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+                <td>
+                    <strong>{{ log.resource.resource_name|default:"Authentication / Login" }}</strong>
+                    {% if log.resource.resource_type %}
+                        <div style="font-size:10px;color:var(--muted);">{{ log.resource.resource_type }} &bull; {{ log.resource.sensitivity }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if log.resource.cloud_environment %}
+                        <span class="cloud-badge cloud-provider-{{ log.resource.cloud_environment.provider|lower }}">{{ log.resource.cloud_environment.provider }}</span>
+                        <div style="font-size:10px;color:var(--muted);margin-top:2px;">{{ log.resource.cloud_environment.name }}</div>
+                    {% else %}
+                        <span style="font-size:11px;color:var(--muted);">Local</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-info">{{ log.action }}</span></td>
+                <td>
+                    {% if log.decision == "ALLOW" %}
+                        <span class="badge badge-allow">ALLOW</span>
+                    {% else %}
+                        <span class="badge badge-deny">DENY</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;color:{% if log.risk_score > 70 %}var(--danger){% elif log.risk_score > 40 %}var(--warn){% else %}var(--success){% endif %}">
+                        {{ log.risk_score }}
+                    </span>
+                </td>
+                <td style="font-size:11px;color:var(--muted);">
+                    <div>IP: {{ log.ip_address }}</div>
+                    <div>Device: {{ log.device }}</div>
+                </td>
+                <td style="font-size:12px;max-width:360px;">
+                    {% if log.decision == "DENY" %}
+                        <div style="color:var(--danger);font-weight:600;margin-bottom:2px;">
+                            ✗ {{ log.reason|default:"Policy violation or elevated risk" }}
+                        </div>
+                        {% if log.resource %}
+                        <a href="{% url 'employee_access_requests' %}?resource_id={{ log.resource.id }}&action={{ log.action }}" style="font-size:10px;color:var(--warn);text-decoration:none;">
+                            + Request Access for this action &rarr;
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:var(--muted);">✓ {{ log.reason|default:"Policy matched: ALLOW" }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="empty">No access history records match your search criteria.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

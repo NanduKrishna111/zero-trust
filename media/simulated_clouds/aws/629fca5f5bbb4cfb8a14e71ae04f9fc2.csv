@@ -1,0 +1,11 @@
+order_id,region,product,quantity,unit_price_usd,payment_status
+DEMO-1001,North,Laptop Stand,2,24.99,Paid
+DEMO-1002,West,USB-C Hub,1,39.50,Paid
+DEMO-1003,South,Wireless Mouse,3,18.75,Pending
+DEMO-1004,East,Keyboard,1,45.00,Paid
+DEMO-1005,North,Monitor Arm,2,59.99,Pending
+DEMO-1006,West,Webcam Cover,5,4.25,Paid
+DEMO-1007,South,Laptop Sleeve,2,21.00,Refunded
+DEMO-1008,East,Desk Mat,1,16.80,Paid
+DEMO-1009,North,USB Cable,4,7.50,Paid
+DEMO-1010,West,Headset,1,32.00,Pending

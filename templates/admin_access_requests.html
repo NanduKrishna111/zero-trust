@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Access Requests Approval // Zero Trust{% endblock %}
+{% block page_title %}Access Requests Review{% endblock %}
+
+{% block sidebar %}
+<span class="nav-section">Administration</span>
+<a href="{% url 'admin_dashboard' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    Dashboard
+</a>
+<a href="{% url 'user_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    User Management
+</a>
+<a href="{% url 'cloud_environment_list' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+    Cloud Environments
+</a>
+<a href="{% url 'resource_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    Resource Management
+</a>
+<a href="{% url 'policy_management' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    Policy Management
+</a>
+<a href="{% url 'admin_access_requests' %}" class="nav-link active">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Access Requests
+</a>
+<span class="nav-section">Monitoring</span>
+<a href="{% url 'access_logs' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+    Access Logs
+</a>
+<a href="{% url 'security_alerts' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    Security Alerts
+</a>
+<a href="{% url 'log_anomalies' %}" class="nav-link">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+    AI Threat Detection
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-val">{{ requests_list.count }}</div>
+        <div class="stat-label">Total Requests</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--warn)">{{ pending_count }}</div>
+        <div class="stat-label">Pending Review</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--success)">{{ approved_count }}</div>
+        <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-val" style="color:var(--danger)">{{ rejected_count }}</div>
+        <div class="stat-label">Rejected</div>
+    </div>
+</div>
+
+<div class="card">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <div class="card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Pending &amp; Historical Access Requests
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Req #</th>
+                    <th>User</th>
+                    <th>Resource &amp; Provider</th>
+                    <th>Action</th>
+                    <th>Business Reason</th>
+                    <th>Status</th>
+                    <th>Reviewer &amp; Notes</th>
+                    <th>Submitted</th>
+                    <th>Review Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for req in requests_list %}
+            <tr>
+                <td style="font-family:monospace;color:var(--primary);">#{{ req.id }}</td>
+                <td>
+                    <strong>{{ req.user.fullname|default:req.user.profile|default:req.user.email }}</strong>
+                    <div style="font-size:11px;color:var(--muted);">{{ req.user.email }}</div>
+                    <span class="badge badge-manager" style="font-size:9px;margin-top:2px;">{{ req.user.role }}</span>
+                </td>
+                <td>
+                    <strong>{{ req.resource.resource_name }}</strong>
+                    <div>
+                        {% if req.cloud_environment %}
+                            {% if req.cloud_environment.provider == "AWS" %}<span class="cloud-badge cloud-provider-aws">AWS</span>
+                            {% elif req.cloud_environment.provider == "Azure" %}<span class="cloud-badge cloud-provider-azure">Azure</span>
+                            {% elif req.cloud_environment.provider == "GCP" %}<span class="cloud-badge cloud-provider-gcp">GCP</span>
+                            {% endif %}
+                            <span style="font-size:11px;color:var(--muted);">{{ req.cloud_environment.name }}</span>
+                        {% else %}
+                            <span style="font-size:11px;color:var(--muted);">Local</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td><span class="badge badge-info">{{ req.action }}</span></td>
+                <td style="max-width:200px;font-size:12px;color:var(--muted);word-break:break-word;">
+                    {{ req.business_reason }}
+                </td>
+                <td>
+                    {% if req.status == 'Approved' %}<span class="badge badge-allow">Approved</span>
+                    {% elif req.status == 'Rejected' %}<span class="badge badge-deny">Rejected</span>
+                    {% else %}<span class="badge badge-warn">Pending</span>{% endif %}
+                </td>
+                <td>
+                    {% if req.reviewer %}
+                        <div style="font-size:12px;color:var(--text);">{{ req.reviewer.fullname|default:req.reviewer.email }}</div>
+                    {% endif %}
+                    {% if req.reviewer_notes %}
+                        <div style="font-size:11px;color:var(--muted);font-style:italic;">"{{ req.reviewer_notes }}"</div>
+                    {% elif not req.reviewer %}
+                        <span style="color:var(--muted);font-size:11px;">—</span>
+                    {% endif %}
+                </td>
+                <td style="font-size:11px;color:var(--muted);white-space:nowrap;">{{ req.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if req.status == 'Pending' %}
+                    <div style="display:flex;flex-direction:column;gap:6px;min-width:180px;">
+                        <input type="text" id="notes_{{ req.id }}" placeholder="Optional notes" class="form-control" style="font-size:11px;padding:4px 8px;">
+                        <div style="display:flex;gap:6px;">
+                            <form method="post" action="{% url 'admin_access_request_approve' req.id %}" style="display:inline;flex:1;" onsubmit="this.reviewer_notes.value = document.getElementById('notes_{{ req.id }}').value;">
+                                {% csrf_token %}
+                                <input type="hidden" name="reviewer_notes" value="">
+                                <button type="submit" class="btn btn-success btn-sm" style="width:100%;padding:4px 6px;font-size:11px;">✓ Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'admin_access_request_reject' req.id %}" style="display:inline;flex:1;" onsubmit="this.reviewer_notes.value = document.getElementById('notes_{{ req.id }}').value;">
+                                {% csrf_token %}
+                                <input type="hidden" name="reviewer_notes" value="">
+                                <button type="submit" class="btn btn-danger btn-sm" style="width:100%;padding:4px 6px;font-size:11px;">✕ Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                        <span style="color:var(--muted);font-size:12px;">Reviewed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="empty">No access requests recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
